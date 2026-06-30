@@ -2,10 +2,10 @@
 import Icons from './Icons'
 import Avatar from './Avatar'
 
-// 추가: Flask API 주소
+// 현재 접속 호스트 기준 Flask API 주소
 const API_BASE = `http://${window.location.hostname}:5000`
 
-const FALLBACK_TEAM_MEMBERS = [] //8번부터 실시간 때 수정 
+const FALLBACK_TEAM_MEMBERS = [] 
 
 function toNumber(value) {
   if (value === undefined || value === null || value === '') return null
@@ -52,7 +52,7 @@ function normalizeMember(member) {
     role: member.role || '',
     avatar: member.avatar || '',
   }
-} //54번까지 실시간 때 수정
+} 
 
 //파일 업로드 헬퍼 함수
 function makeFullFileUrl(fileUrl) {
@@ -67,18 +67,18 @@ function isImageFile(mimeType = '') {
 
 function isVideoFile(mimeType = '') {
   return mimeType.startsWith('video/')
-}//까지 파일 업로드 헬퍼 함수
+}
 
 
-                                   //실시간 때 currentUser 추가
+                                  
 function ChatSection({ mini = false, currentUser }) {
   
-  // 실시간 채팅 때 추가
+  
   const loginUser = normalizeCurrentUser(currentUser)
   const currentUserId = loginUser?.id ?? null
   const currentUserName = loginUser?.name || '사용자'
 
-  // 수정: 채팅방은 DB의 room_id 기준으로 관리
+  // 채팅방은 DB의 room_id 기준으로 관리
   const [activeChannelId, setActiveChannelId] = useState(null)
   const [message, setMessage] = useState('')
   const [channels, setChannels] = useState([])
@@ -86,20 +86,20 @@ function ChatSection({ mini = false, currentUser }) {
   const [teamMembers, setTeamMembers] = useState(FALLBACK_TEAM_MEMBERS)
   const [emojiOpen, setEmojiOpen] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [roomNotice, setRoomNotice] = useState(null) //채팅 공지 기능 때 추가
-  const messagesContainerRef = useRef(null) //실시간 채팅 때, 추가
+  const [roomNotice, setRoomNotice] = useState(null) 
+  const messagesContainerRef = useRef(null) 
   const messagesEndRef = useRef(null)
 
   const [uploading, setUploading] = useState(false)
   const fileInputRef = useRef(null)
 
-  const shouldAutoScrollRef = useRef(true)  //76~78번, 실시간 때 추가
+  const shouldAutoScrollRef = useRef(true)  
   const prevChannelRef = useRef(null)
   const prevMessageCountRef = useRef(0)
   
   const emojis = ['😊','😂','👍','🎉','❤️','🔥','✅','🚀','💡','📌']
 
-  // 추가: 채팅방 생성 모달 상태
+  // 채팅방 생성 모달 상태
   const [showRoomModal, setShowRoomModal] = useState(false)
   const [newRoomName, setNewRoomName] = useState('')
   const [newRoomType, setNewRoomType] = useState('group')
@@ -108,11 +108,11 @@ function ChatSection({ mini = false, currentUser }) {
   const activeChannel = channels.find(c => c.id === activeChannelId)
   const messages = allMessages[activeChannelId] || []
 
-  const scrollToBottom = (behavior = 'smooth') => { //실시간 때, 추가
+  const scrollToBottom = (behavior = 'smooth') => { 
     messagesEndRef.current?.scrollIntoView({ behavior })
   }
 
-   const handleMessagesScroll = () => { //실시간 채팅 때 추가
+   const handleMessagesScroll = () => { 
     const box = messagesContainerRef.current
     if (!box) return
 
@@ -120,7 +120,7 @@ function ChatSection({ mini = false, currentUser }) {
     shouldAutoScrollRef.current = distanceFromBottom <= 80
   }
 
-  useEffect(() => {// 103부터 실시간 채팅 때, 추가
+  useEffect(() => {
     if (!activeChannelId || mini) return
 
     const channelChanged = prevChannelRef.current !== activeChannelId
@@ -134,30 +134,30 @@ function ChatSection({ mini = false, currentUser }) {
     }
 
     prevMessageCountRef.current = messages.length
-  }, [activeChannelId, messages.length, mini]) //117까지 실시간 채팅 때, 추가
+  }, [activeChannelId, messages.length, mini]) 
 
-  // 추가: 최초 실행 시 팀원 목록과 채팅방 목록을 DB에서 불러옴
+  // 최초 실행 시 팀원 목록과 채팅방 목록을 DB에서 불러옴
   useEffect(() => {
-    if (!currentUserId) return // 실시간 채팅 때, 추가
+    if (!currentUserId) return 
 
     fetchMembers()
     fetchRooms()
-  }, [currentUserId]) //실시간 채팅 때, 수정
+  }, [currentUserId]) 
 
-    // 추가: 선택된 채팅방의 메시지를 DB에서 불러오고, 1초마다 갱신
+    // 선택된 채팅방의 메시지를 DB에서 불러오고, 1초마다 갱신
   useEffect(() => {
-    if (!activeChannelId || !currentUserId) return //실시간 채팅 때, 수정
-    fetchRoomNotice(activeChannelId) //채팅 공지 때 추가
+    if (!activeChannelId || !currentUserId) return 
+    fetchRoomNotice(activeChannelId) 
     fetchMessages(activeChannelId)
 
     const timer = setInterval(() => {fetchMessages(activeChannelId) 
-    fetchRoomNotice(activeChannelId)}, 1000) //채팅 공지 때 수정
+    fetchRoomNotice(activeChannelId)}, 1000) 
 
     return () => clearInterval(timer)
-  }, [activeChannelId, currentUserId]) //실시간 채팅 때, 수정
+  }, [activeChannelId, currentUserId]) 
 
-   // 추가: DB에서 팀원 목록 조회
-  const fetchMembers = async () => { //실//실시간 채팅 때, 새롭게 수정
+   // DB에서 팀원 목록 조회
+  const fetchMembers = async () => { 
     try {
       const res = await fetch(`${API_BASE}/api/chat/members`)
       const data = await res.json()
@@ -171,19 +171,19 @@ function ChatSection({ mini = false, currentUser }) {
     }
   }
 
-   // 추가: DB에서 내가 참여 중인 채팅방 목록 조회
+   // DB에서 내가 참여 중인 채팅방 목록 조회
   const fetchRooms = async () => {
-     if (!currentUserId) return //실시간 때, 추가
+     if (!currentUserId) return 
 
     try {
       const res = await fetch(`${API_BASE}/api/chat/rooms?employee_id=${currentUserId}`)
       const data = await res.json()
 
-      if (data.success && Array.isArray(data.rooms)) { //실시간 때 수정
+      if (data.success && Array.isArray(data.rooms)) {
         const nextRooms = data.rooms.map(normalizeRoom).filter(room => room.id)
         setChannels(nextRooms)
 
-        setActiveChannelId(prev => { // 실시간 때, 추가
+        setActiveChannelId(prev => { 
           if (prev && nextRooms.some(room => room.id === prev)) return prev
           return nextRooms[0]?.id || null
         })
@@ -193,21 +193,21 @@ function ChatSection({ mini = false, currentUser }) {
     }
   }
 
-    // 추가: DB에서 특정 채팅방 메시지 조회
+    // DB에서 특정 채팅방 메시지 조회
   const fetchMessages = async (roomId) => {
-    if (!roomId || !currentUserId) return //실시간 때 추가
+    if (!roomId || !currentUserId) return 
 
     try {
       const res = await fetch(`${API_BASE}/api/chat/messages/${roomId}`)
       const data = await res.json()
 
-      if (data.success && Array.isArray(data.messages)) { //실시간 때, 수정
+      if (data.success && Array.isArray(data.messages)) { 
          setAllMessages(prev => ({
           ...prev,
           [roomId]: data.messages.map(msg => {
             const senderId = toNumber(msg.sender_id)
             const isMe = Number(senderId) === Number(currentUserId)
-            //파일 업로드 때 추가
+            
             return {  
               id: msg.id ?? msg.message_id,
               messageId: msg.message_id ?? msg.id,
@@ -235,23 +235,23 @@ function ChatSection({ mini = false, currentUser }) {
     }
   }
 
-  // 수정: 메시지 전송 시 chat_messages에 INSERT
+  // 메시지 전송 시 chat_messages에 INSERT
   const sendMessage = async () => {
     if (!message.trim()) return
-    if (!activeChannelId || !currentUserId) { //실시간 때 수정
+    if (!activeChannelId || !currentUserId) { 
       alert('로그인 사용자 정보를 찾을 수 없습니다. 다시 로그인해주세요.')
       return
     }
 
     const content = message.trim()
     setMessage('')
-    shouldAutoScrollRef.current = true //실시간 때 추가
+    shouldAutoScrollRef.current = true 
 
     try {
       const res = await fetch(`${API_BASE}/api/chat/messages`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ //실시간 때 수정
+        body: JSON.stringify({ 
           room_id: activeChannelId,
           sender_id: currentUserId,
           content,
@@ -267,7 +267,7 @@ function ChatSection({ mini = false, currentUser }) {
       }
 
       await fetchMessages(activeChannelId)
-      setTimeout(() => scrollToBottom('smooth'), 0) //실시간 때 추가
+      setTimeout(() => scrollToBottom('smooth'), 0) 
     } catch (error) {
       console.error('메시지 전송 실패:', error)
       alert('Flask 서버와 연결할 수 없습니다.')
@@ -275,7 +275,7 @@ function ChatSection({ mini = false, currentUser }) {
     } 
   }
 
-  //파일 업로드 때 추가
+  
   const uploadChatFile = async (file) => {
     if (!file) return
 
@@ -327,7 +327,7 @@ function ChatSection({ mini = false, currentUser }) {
   const handleFileChange = (e) => {
     const file = e.target.files?.[0]
     uploadChatFile(file)
-  }//까지 파일 업로드 때 추가
+  }
 
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -336,14 +336,14 @@ function ChatSection({ mini = false, currentUser }) {
     }
   }
 
-  // 수정: 채팅방 이동은 room_id 기준
+  // 채팅방 이동은 room_id 기준
   const switchChannel = (channelId) => {
-    shouldAutoScrollRef.current = true //실시간 때 수정
+    shouldAutoScrollRef.current = true 
     setActiveChannelId(channelId)
     setChannels(prev => prev.map(c => c.id === channelId ? { ...c, unread: 0 } : c))
   }
 
-  // 수정: 메시지 삭제 시 chat_messages.is_deleted = 1
+  // 메시지 삭제 시 chat_messages.is_deleted = 1
   const deleteMessage = async (messageId) => {
     if (!window.confirm('이 메시지를 삭제할까요?')) return
 
@@ -369,8 +369,8 @@ function ChatSection({ mini = false, currentUser }) {
     }
   }
 
-   // 추가: 초대할 팀원 선택
-  const toggleMember = (memberId) => { //실시간 때 수정
+   // 초대할 팀원 선택
+  const toggleMember = (memberId) => { 
     const numericMemberId = Number(memberId) 
 
     setSelectedMemberIds(prev => {
@@ -382,11 +382,11 @@ function ChatSection({ mini = false, currentUser }) {
     })
   }
 
-  // 수정: 채팅방 생성 시 chat_rooms와 chat_room_members에 INSERT
+  // 채팅방 생성 시 chat_rooms와 chat_room_members에 INSERT
   const createRoom = async () => {
     if (loading) return
 
-     if (!currentUserId) { //실시간 때 추가
+     if (!currentUserId) { 
       alert('로그인 사용자 정보를 찾을 수 없습니다. 다시 로그인해주세요.')
       return
     }
@@ -409,8 +409,8 @@ function ChatSection({ mini = false, currentUser }) {
       ? invitedNames[0]
       : (newRoomName.trim() || `${invitedNames.join(', ')} 채팅방`)
 
-    // 추가: 자기 자신도 chat_room_members에 들어가야 하므로 member_ids에 CURRENT_USER.id 포함
-    const memberIds = Array.from(new Set([currentUserId, ...selectedMemberIds]))  //추가 수정
+    // 자기 자신도 chat_room_members에 들어가야 하므로 member_ids에 CURRENT_USER.id 포함
+    const memberIds = Array.from(new Set([currentUserId, ...selectedMemberIds]))  
 
     setLoading(true)
 
@@ -421,7 +421,7 @@ function ChatSection({ mini = false, currentUser }) {
         body: JSON.stringify({
           room_type: newRoomType === 'private' ? 'DIRECT' : 'GROUP',
           room_name: roomName,
-          creator_id: currentUserId, //실시간 때 수정
+          creator_id: currentUserId, 
           member_ids: memberIds,
         }),
       })
@@ -434,7 +434,7 @@ function ChatSection({ mini = false, currentUser }) {
       }
 
       await fetchRooms()
-      setActiveChannelId(normalizeRoom(data.room).id) //실시간 때 수정
+      setActiveChannelId(normalizeRoom(data.room).id)
       closeRoomModal()
     } catch (error) {
       console.error('채팅방 생성 실패:', error)
@@ -444,7 +444,7 @@ function ChatSection({ mini = false, currentUser }) {
     }
   }
 
-   // 추가: 채팅방 생성 모달 닫기
+   // 채팅방 생성 모달 닫기
   const closeRoomModal = () => {
     setShowRoomModal(false)
     setNewRoomName('')
@@ -452,7 +452,7 @@ function ChatSection({ mini = false, currentUser }) {
     setSelectedMemberIds([])
   }
 
-  // 수정: 채팅방 삭제 시 chat_rooms.deleted_id = 1
+  // 채팅방 삭제 시 chat_rooms.deleted_id = 1
   const deleteRoom = async (roomId, e) => {
     e.stopPropagation()
 
@@ -490,7 +490,7 @@ function ChatSection({ mini = false, currentUser }) {
     }
   }
 
-  //공지 등록 때, 409부터 452까지 추가
+  
   const registerNotice = async (msg) => {
   if (!activeChannelId || !currentUserId) {
     alert('채팅방 또는 사용자 정보를 찾을 수 없습니다.')
@@ -535,7 +535,7 @@ function ChatSection({ mini = false, currentUser }) {
   }
 }
 
-//공지 내리기 때 454부터 483까지 추가
+
   const clearNotice = async () => {
     if (!activeChannelId) {
       alert('채팅방 정보를 찾을 수 없습니다.')
@@ -566,7 +566,7 @@ function ChatSection({ mini = false, currentUser }) {
     }
   }
 
-  //공지 불러오기 때 486부터 501까지 추가
+  
   const fetchRoomNotice = async (roomId) => {
     if (!roomId) return
 
@@ -586,7 +586,7 @@ function ChatSection({ mini = false, currentUser }) {
   
 
 
-  //파일 업로드 때 추가
+ 
   const renderMessageBubble = (msg) => {
     const isFileMessage = String(msg.messageType || '').toUpperCase() === 'FILE'
 
@@ -712,7 +712,7 @@ function ChatSection({ mini = false, currentUser }) {
         </div>
       </div>
 
-      {/*공지 등록 때, 추가*/}
+     
       {roomNotice && (
         <div className="chat-notice-bar">
           <div className="chat-notice-content">
@@ -735,14 +735,14 @@ function ChatSection({ mini = false, currentUser }) {
       )}
 
 
-      {!currentUserId ? ( //실시간 때 추가
+      {!currentUserId ? ( 
         <div className="chat-messages">
           <p style={{ color: '#64748b', fontSize: 14 }}>
             로그인 사용자 정보를 불러오는 중입니다.
           </p>
         </div>
       ) : (
-      <div className="chat-messages" // 실시간 때 수정
+      <div className="chat-messages" 
           ref={messagesContainerRef}
           onScroll={handleMessagesScroll}>
         {messages.map((msg) => (
@@ -814,7 +814,7 @@ function ChatSection({ mini = false, currentUser }) {
             onKeyDown={handleKeyDown}
             placeholder="메시지를 입력하세요... (Enter로 전송)"
             disabled={!currentUserId || !activeChannelId} 
-          />{/*실시간 때 수정*/}
+          />
           {!mini && (
             <button className="btn btn-icon btn-ghost sm" onClick={() => setEmojiOpen(!emojiOpen)} title="이모지">
               <Icons.Smile className="sm" />
