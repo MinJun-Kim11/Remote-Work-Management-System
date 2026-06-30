@@ -1,6 +1,6 @@
 ﻿import { useEffect, useState } from 'react'
 import { API_BASE } from '../config'
-//서명 없는 UTF-8로 저장해야 글이 안 깨짐
+// UTF-8 인코딩 기준으로 한글 표시 처리
 function MyPage({ currentUser, onUserUpdated }) {
   const [form, setForm] = useState({
     employee_id: '',
