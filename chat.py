@@ -476,7 +476,7 @@ def delete_message(message_id):
         if conn:
             conn.close()
 
-#공지 등록 api
+#채팅방 공지 등록 api
 @chat_bp.route("/rooms/<int:room_id>/notice", methods=["POST"])
 def register_room_notice(room_id):
     data = request.get_json(silent=True) or {}
@@ -557,7 +557,7 @@ def register_room_notice(room_id):
             conn.close()
 
 
-#공지 조회 api
+#채팅방 공지 조회 api
 @chat_bp.route("/rooms/<int:room_id>/notice", methods=["GET"])
 def get_room_notice(room_id):
     conn = None
@@ -607,7 +607,7 @@ def get_room_notice(room_id):
             conn.close()
 
 
-#공지 해제 api
+#채팅방 공지 해제 api
 @chat_bp.route("/rooms/<int:room_id>/notice", methods=["DELETE"])
 def clear_room_notice(room_id):
     conn = None
@@ -646,7 +646,7 @@ def clear_room_notice(room_id):
         if conn:
             conn.close()
 
-#파일 업로드 api
+#채팅 파일 업로드 api
 @chat_bp.route("/files", methods=["POST"])
 def upload_chat_file():
     conn = None
@@ -765,7 +765,7 @@ def upload_chat_file():
 
 
 
-#파일 보기 api
+#채팅 파일 보기 api
 @chat_bp.route("/files/<int:message_id>", methods=["GET"])
 def get_chat_file(message_id):
     conn = None
