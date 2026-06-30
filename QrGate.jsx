@@ -179,7 +179,7 @@ const S = {
         color: '#9ca3af',
         fontSize: '13px',
     },
-    tabs: { //qr 인식 때 추가
+    tabs: { // QR 출퇴근 탭 스타일
         display: 'flex',
         gap: '8px',
         marginBottom: '24px',
