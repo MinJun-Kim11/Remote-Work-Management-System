@@ -3,7 +3,7 @@ import '../App_manager.css'
 
 const API_BASE = 'http://localhost:5000'
 const FILE_BASE = API_BASE
-const ROOM_PAGE_SIZE = 10 //채팅 로그 때 추가
+const ROOM_PAGE_SIZE = 10 // 채팅방 목록 페이지당 표시 개수
 
 function getStoredJson(key) {
     try {
@@ -137,7 +137,7 @@ function normalizeList(data, key) {
     return []
 }
 
-//채팅 로그 때 추가
+
 function normalizeRoomType(type) {
     const value = String(type || '').toUpperCase()
 
@@ -148,7 +148,7 @@ function normalizeRoomType(type) {
     return 'GROUP'
 }
 
-//채팅 로그 때 추가
+
 function getRoomTypeLabel(type) {
     return normalizeRoomType(type) === 'DIRECT' ? '개인' : '그룹'
 }
@@ -278,14 +278,14 @@ function ChatSection({ showRoomManager }) {
 
     const [channels, setChannels] = useState([])
     const [employees, setEmployees] = useState([])
-    const [roomPage, setRoomPage] = useState(1) //채팅 로그 때 추가
+    const [roomPage, setRoomPage] = useState(1) 
     const [selectedMemberIds, setSelectedMemberIds] = useState([])
     const [newRoomName, setNewRoomName] = useState('')
     const [roomMessage, setRoomMessage] = useState('')
 
     const emojiList = ['😀', '😂', '😎', '👍', '🔥', '❤️', '👏', '🎉']
 
-    //채팅 로그 때 추가
+    
     const [detailOpen, setDetailOpen] = useState(false)
     const [selectedRoom, setSelectedRoom] = useState(null)
     const [detailMessages, setDetailMessages] = useState([])
@@ -317,12 +317,12 @@ function ChatSection({ showRoomManager }) {
         }
     }
 
-    //관리자 채팅 로그 확인 때, 추가
+    
     async function loadChatRooms() {
         try {
             setError('')
 
-            // 관리자 전체 채팅 페이지이므로 employee_id 없이 전체 채팅방 조회
+            // 관리자용 전체 채팅방 목록 조회
             const data = await apiGet('/api/chatrooms')
             const rooms = normalizeList(data, 'chatrooms')
 
@@ -346,7 +346,7 @@ function ChatSection({ showRoomManager }) {
             }).filter((room) => room.id && Number(room.deletedId) === 0)
 
             setChannels(converted)
-            setRoomPage(1) //채팅 로그 때 추가
+            setRoomPage(1) 
 
             if (converted.length > 0) {
                 const selectedRoom =
@@ -566,7 +566,7 @@ function ChatSection({ showRoomManager }) {
         }
     }
 
-    //채팅 로그 때 수정
+   
     async function handleRoomTitleClick(room) {
         try {
             setError('')
@@ -600,14 +600,14 @@ function ChatSection({ showRoomManager }) {
         }
     }
 
-    //채팅 로그 때 추가
+    
     function closeDetailView() {
         setDetailOpen(false)
         setSelectedRoom(null)
         setDetailMessages([])
     }
 
-    //채팅 로그 때 추가
+    
     const totalRoomPages = Math.max(1, Math.ceil(channels.length / ROOM_PAGE_SIZE))
 
     const safeRoomPage = Math.min(roomPage, totalRoomPages)
@@ -620,9 +620,9 @@ function ChatSection({ showRoomManager }) {
     const roomPageNumbers = Array.from(
         { length: totalRoomPages },
         (_, index) => index + 1
-    ) //채팅 로그 때 추가
+    )
 
-    //채팅 로그 때 대대적으로 수정
+   
     return (
         <div className="admin-chat-log-page">
             <div className="admin-chat-log-list-card">
